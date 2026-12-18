@@ -1,76 +1,86 @@
-# MixFlow WebApp
+# Khoi Chat — app vỏ ChatGPT cho iPhone bypass
 
-Social media meets music. Share posts, watch reels, and listen together.
+App iOS vỏ native (Swift/UIKit + một WKWebView) mở trực tiếp
+`https://chatgpt.com/`. Đăng nhập tài khoản ChatGPT Plus ngay trong app,
+dùng tab **Trò chuyện** như trên web (không qua API, không trừ hạn mức
+Công việc/Codex cho chat thường), tab **Công việc** vẫn tốn hạn mức như
+bình thường. Lịch sử và tính năng Plus giữ nguyên vì đây là web chính thức.
 
-## Tech Stack
+App **không** lấy cookie/token, **không** gọi API nội bộ của ChatGPT,
+**không** tự gửi tin. Script chế độ nhẹ (`LightMode.js`) chỉ chỉnh hiển
+thị trên máy: gập tin cũ, giảm hiệu ứng nặng, báo bản nháp/vị trí cuộn
+cho vỏ native để khôi phục khi iOS đóng trang vì thiếu bộ nhớ.
 
-- **React** + **TypeScript** + **Vite**
-- **Tailwind CSS** - custom dark theme with gradient accents
-- **Howler.js** - audio engine with singleton AudioManager
-- **Zustand** - state management
-- **Supabase** - PostgreSQL database, auth, storage, RLS policies
+## Tính năng 0.2.2
 
-## Features
+- Toàn màn hình, không thanh Safari; giữ đăng nhập, mở lại đúng cuộc
+  trò chuyện gần nhất, chuyển app quay lại không tự reload.
+- Chế độ nhẹ mặc định: hiện 12 lượt tin gần nhất (chỉnh được 8/12/18 trong Cài đặt; mặc định 12 vì máy đích iPhone 11 Pro Max 4GB RAM, log Jetsam 2026-12-18 cho thấy chỉ còn ~35MB trống khi áp lực bộ nhớ), nút "Hiện thêm tin cũ",
+  tắt backdrop-blur/bóng nặng, ảnh cũ tải lười.
+- Nút kính nổi góc phải dưới: về trang chủ, tải lại, bật/tắt chế độ nhẹ,
+  cỡ chữ Nhỏ/Vừa/Lớn, mở bằng Safari, xóa cache giữ đăng nhập,
+  đăng xuất/xóa dữ liệu web.
+- Vuốt cạnh quay lại, kéo xuống làm mới, kéo đóng bàn phím, thanh tiến
+  trình mảnh, màn hình lỗi mạng có nút Thử lại.
+- Đính kèm ảnh/file, camera, micro (giọng nói), tải file xuống rồi mở
+  bảng chia sẻ; liên kết ngoài mở bằng Safari.
+- Tự lưu bản nháp + vị trí cuộn; nếu iOS giết tiến trình web ở thread
+  dài, app tự khôi phục đúng cuộc trò chuyện và bản nháp.
+- Cảnh báo bộ nhớ: xả cache ảnh/disk trước, không xóa đăng nhập.
+- Màn hình chào lần đầu, màn hình Cài đặt đầy đủ (chế độ nhẹ, cỡ chữ,
+  giữ màn hình sáng), khóa app bằng Face ID/mật mã (tùy chọn, mặc định tắt).
+- Quản lý file đã tải xuống (xem, chia sẻ, xóa), tìm trong trang,
+  chia sẻ/sao chép liên kết cuộc trò chuyện.
+- Hướng dẫn sử dụng và màn hình Chẩn đoán trong app: nhật ký lỗi ghi
+  trên máy (tải trang, lỗi mạng/JS, cảnh báo bộ nhớ, số lần iOS đóng
+  trang vì nặng), xuất file gửi kiểm tra, không chứa mật khẩu/cookie/
+  token/nội dung chat, mã cuộc trò chuyện đã được che.
 
-### Audio Engine
-- Mini Player with continuous background music playback
-- Full Player with album art, seek bar, and controls
-- AudioManager singleton (Howler.js) with play/pause/resume/stop
-- Music preview clips for post attachments (start/end trimming)
-- Audio interruption handling: pauses background music during Reels playback, resumes after
+Giới hạn đã biết: vẫn dùng nhân WebKit như Safari nên thread cực dài
+không thể mượt bằng app native gốc; không có thông báo đẩy của ChatGPT;
+đăng nhập bằng Google/Apple trong WebView có thể bị chặn — đây là cửa
+kiểm chứng đầu tiên trên máy thật.
 
-### Feed
-- Timeline of posts (images/videos) with cursor-based pagination
-- Music attachment playback on each post
-- Like, bookmark, and share interactions
-- Hashtag support
+## Build IPA chưa ký
 
-### Reels
-- Full-screen vertical video mode with snap scrolling
-- Auto-play active video, pause inactive
-- Audio interruption: pauses background music, resumes on exit
-- Like and bookmark from Reels view
+### Cách 1 — GitHub Actions (khuyên dùng, không cần Codemagic)
 
-### Create Post
-- Upload up to 10 media files (images/videos)
-- Caption with automatic hashtag extraction
-- Music search and attachment with clip trimming (max 30s)
-- Post type selection (post or reel)
+1. Đưa **nội dung bên trong** thư mục này lên gốc một repo GitHub
+   (gốc repo phải có `codemagic.yaml`, `project.yml` và thư mục
+   `.github/`).
+2. Push lên nhánh `main` là workflow
+   **Khoi Chat - iOS IPA unsigned (ESign)** tự chạy; hoặc vào tab
+   **Actions** → chọn workflow → **Run workflow** để chạy tay.
+3. Build xanh xong, mở lần chạy đó → mục **Artifacts** → tải
+   `KhoiChat-unsigned-ipa`, giải nén lấy `KhoiChat-unsigned.ipa`.
+4. Ký bằng ESign với chứng chỉ của anh rồi cài lên iPhone (iOS 16+).
+   IPA chưa ký không cài trực tiếp được.
 
-### Chat
-- 1-on-1 conversations with user search
-- Send text, images, and music cards
-- Music preview playback in chat (pauses background music)
-- Conversation list with unread indicators
-- Polling-based message updates
+Lưu ý phút build: repo công khai thì Actions miễn phí; repo riêng
+dùng hạn mức phút miễn phí của tài khoản, máy macOS tính hệ số cao
+hơn nên chỉ build khi cần.
 
-### Profile
-- Avatar, cover, bio, and follow stats
-- Post grid with tabs: All Posts, Reels, Saved, Playlist
-- Personal playlist from music used in posts
-- Edit profile (display name, bio)
-- Follow/unfollow other users
+### Cách 2 — Codemagic (dự phòng)
 
-### Auth
-- Email/password authentication via Supabase Auth
-- Auto profile creation on signup
-- Session persistence
+1. Codemagic → Add application → chọn repo đó.
+2. Start new build → chọn workflow
+   **Khoi Chat - iOS IPA unsigned (ESign)** (chỉ chạy thủ công).
+3. Tải artifact `build/KhoiChat-unsigned.ipa`, ký ESign và cài như trên.
 
-## Database Schema
+Bundle ID: `com.anhkhoi.khoichat` · Tên hiển thị: **Khoi Chat** ·
+Phiên bản 0.2.2 (4).
 
-Tables: `profiles`, `posts`, `music_tracks`, `messages`, `likes`, `bookmarks`, `follows`
+## Kiểm chứng trên iPhone (theo thứ tự)
 
-All tables have Row Level Security (RLS) enabled with ownership-based policies.
+1. Mở app, đăng nhập Plus. Ghi lại đăng nhập bằng email/Google/Apple
+   có qua được không.
+2. Mở đúng thread dài từng bị trắng/reload trên Safari, cuộn lên/xuống.
+3. Gửi một tin ở tab Trò chuyện, chờ stream xong; kiểm tra hạn mức
+   Công việc không bị trừ cho tin chat thường.
+4. Đính kèm một ảnh, thử micro/giọng nói, tải một file xuống.
+5. Chuyển sang app khác vài phút rồi quay lại: còn đúng cuộc trò chuyện,
+   không reload trắng.
+6. Gõ dở một bản nháp, đóng hẳn app, mở lại: bản nháp còn không.
 
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Create a `.env` file with:
-```
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
+Nếu Codemagic build lỗi, gửi lại toàn bộ log bước lỗi (hoặc file
+`build/xcodebuild.log`) để sửa đúng nguyên nhân, không đoán.

@@ -1,0 +1,58 @@
+name: KhoiChat
+options:
+  bundleIdPrefix: com.anhkhoi
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  KhoiChat:
+    type: application
+    platform: iOS
+    sources:
+      - path: KhoiChat
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anhkhoi.khoichat
+        PRODUCT_NAME: KhoiChat
+        INFOPLIST_FILE: KhoiChat/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+        MARKETING_VERSION: "0.2.2"
+        CURRENT_PROJECT_VERSION: "4"
+    info:
+      path: KhoiChat/Info.plist
+      properties:
+        CFBundleDisplayName: Khoi Chat
+        CFBundleName: KhoiChat
+        CFBundleShortVersionString: "0.2.2"
+        CFBundleVersion: "4"
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        NSFaceIDUsageDescription: "Khoi Chat dùng Face ID để khóa app khi anh bật trong Cài đặt."
+        NSCameraUsageDescription: Khoi Chat cần camera khi anh chụp ảnh gửi vào cuộc trò chuyện ChatGPT.
+        NSMicrophoneUsageDescription: Khoi Chat cần micro khi anh dùng giọng nói trong ChatGPT.
+        NSPhotoLibraryUsageDescription: Khoi Chat cần quyền ảnh khi anh đính kèm ảnh vào cuộc trò chuyện ChatGPT.
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
