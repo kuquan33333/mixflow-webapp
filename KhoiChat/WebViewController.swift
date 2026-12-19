@@ -11,6 +11,26 @@ final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
+/// How the page identifies itself and lays out.
+/// - mobile: normal phone browser, mobile layout.
+/// - desktopMobileUI: desktop (Mac Safari) user agent so desktop-only
+///   ChatGPT features unlock, but the viewport stays phone-width so the
+///   layout remains the easy mobile one, close to the original iOS app.
+/// - desktopFull: desktop user agent and desktop layout, zoomed out.
+enum DisplayMode: String, CaseIterable {
+    case mobile
+    case desktopMobileUI
+    case desktopFull
+
+    var title: String {
+        switch self {
+        case .mobile: return "Mobile"
+        case .desktopMobileUI: return "Giả PC, giao diện mobile"
+        case .desktopFull: return "PC toàn cảnh"
+        }
+    }
+}
+
 final class WebViewController: UIViewController {
     static let homeURL = URL(string: "https://chatgpt.com/")!
 
@@ -48,6 +68,60 @@ final class WebViewController: UIViewController {
         }
         set { defaults.set(newValue, forKey: Keys.fontScale); applyLightSettings() }
     }
+    /// Recent turns kept rendered in light mode. Default 12: the owner's
+    /// iPhone 11 Pro Max has 4 GB RAM and its Jetsam log (2026-12-18)
+    /// showed only ~35 MB free under memory pressure.
+    var visibleTurns: Int {
+        get {
+            let value = defaults.integer(forKey: "khoichat.visibleTurns")
+            return value == 0 ? 12 : value
+        }
+        set {
+            defaults.set(newValue, forKey: "khoichat.visibleTurns")
+            applyLightSettings()
+        }
+    }
+    var displayMode: DisplayMode {
+        get {
+            let raw = defaults.string(forKey: "khoichat.displayMode") ?? ""
+            return DisplayMode(rawValue: raw) ?? .desktopMobileUI
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: "khoichat.displayMode")
+            applyDisplayMode(reload: true)
+        }
+    }
+
+    private static let desktopUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        + "AppleWebKit/605.1.15 (KHTML, like Gecko) "
+        + "Version/18.7 Safari/605.1.15"
+
+    func applyDisplayMode(reload: Bool) {
+        guard isViewLoaded, webView != nil else { return }
+        switch displayMode {
+        case .mobile:
+            webView.customUserAgent = nil
+            webView.configuration.defaultWebpagePreferences
+                .preferredContentMode = .mobile
+            webView.pageZoom = 1.0
+        case .desktopMobileUI:
+            webView.customUserAgent = Self.desktopUserAgent
+            webView.configuration.defaultWebpagePreferences
+                .preferredContentMode = .mobile
+            webView.pageZoom = 1.0
+        case .desktopFull:
+            webView.customUserAgent = Self.desktopUserAgent
+            webView.configuration.defaultWebpagePreferences
+                .preferredContentMode = .desktop
+            webView.pageZoom = 0.6
+        }
+        DiagnosticsLog.shared.log(
+            "display_mode", displayMode.rawValue)
+        if reload, webView.url != nil {
+            webView.reload()
+        }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -56,6 +130,7 @@ final class WebViewController: UIViewController {
         setUpProgressBar()
         setUpToast()
         applyKeepAwake(defaults.bool(forKey: "khoichat.keepAwake"))
+        applyDisplayMode(reload: false)
         DiagnosticsLog.shared.log(
             "app_launch",
             "version=\(Bundle.main.appVersion) ios=\(UIDevice.current.systemVersion) light=\(lightModeEnabled)")

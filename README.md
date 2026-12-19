@@ -11,7 +11,7 @@ App **không** lấy cookie/token, **không** gọi API nội bộ của ChatGPT
 thị trên máy: gập tin cũ, giảm hiệu ứng nặng, báo bản nháp/vị trí cuộn
 cho vỏ native để khôi phục khi iOS đóng trang vì thiếu bộ nhớ.
 
-## Tính năng 0.2.2
+## Tính năng 0.3.0
 
 - Toàn màn hình, không thanh Safari; giữ đăng nhập, mở lại đúng cuộc
   trò chuyện gần nhất, chuyển app quay lại không tự reload.
@@ -27,6 +27,11 @@ cho vỏ native để khôi phục khi iOS đóng trang vì thiếu bộ nhớ.
 - Tự lưu bản nháp + vị trí cuộn; nếu iOS giết tiến trình web ở thread
   dài, app tự khôi phục đúng cuộc trò chuyện và bản nháp.
 - Cảnh báo bộ nhớ: xả cache ảnh/disk trước, không xóa đăng nhập.
+- Chế độ hiển thị: **Giả PC, giao diện mobile** (mặc định) dùng
+  user-agent Mac Safari để mở tính năng chỉ có trên PC nhưng giữ bố cục
+  mobile dễ dùng như app ChatGPT gốc; **Mobile** thường; **PC toàn
+  cảnh** hiện nguyên giao diện máy tính thu nhỏ. Đổi trong menu nổi
+  hoặc Cài đặt, trang tự tải lại.
 - Màn hình chào lần đầu, màn hình Cài đặt đầy đủ (chế độ nhẹ, cỡ chữ,
   giữ màn hình sáng), khóa app bằng Face ID/mật mã (tùy chọn, mặc định tắt).
 - Quản lý file đã tải xuống (xem, chia sẻ, xóa), tìm trong trang,
@@ -68,7 +73,7 @@ hơn nên chỉ build khi cần.
 3. Tải artifact `build/KhoiChat-unsigned.ipa`, ký ESign và cài như trên.
 
 Bundle ID: `com.anhkhoi.khoichat` · Tên hiển thị: **Khoi Chat** ·
-Phiên bản 0.2.2 (4).
+Phiên bản 0.3.0 (5).
 
 ## Kiểm chứng trên iPhone (theo thứ tự)
 

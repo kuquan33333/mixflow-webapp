@@ -14,6 +14,9 @@ final class WebController: ObservableObject {
     @Published var visibleTurns: Int {
         didSet { viewController?.visibleTurns = visibleTurns }
     }
+    @Published var displayMode: DisplayMode {
+        didSet { viewController?.displayMode = displayMode }
+    }
     @Published var keepAwake: Bool {
         didSet {
             UserDefaults.standard.set(keepAwake, forKey: "khoichat.keepAwake")
@@ -39,6 +42,8 @@ final class WebController: ObservableObject {
         fontScale = savedScale == 0 ? 1.0 : savedScale
         let savedTurns = defaults.integer(forKey: "khoichat.visibleTurns")
         visibleTurns = savedTurns == 0 ? 12 : savedTurns
+        let rawMode = defaults.string(forKey: "khoichat.displayMode") ?? ""
+        displayMode = DisplayMode(rawValue: rawMode) ?? .desktopMobileUI
         keepAwake = defaults.bool(forKey: "khoichat.keepAwake")
         faceIDEnabled = defaults.bool(forKey: "khoichat.faceIDLock")
         terminationCount = defaults.integer(
@@ -203,6 +208,23 @@ struct ContentView: View {
                         : "Chế độ nhẹ: Đang tắt",
                       systemImage: controller.lightMode
                         ? "checkmark.circle.fill" : "circle")
+            }
+            Menu {
+                ForEach(DisplayMode.allCases, id: \.rawValue) { mode in
+                    Button {
+                        haptic()
+                        controller.displayMode = mode
+                    } label: {
+                        if controller.displayMode == mode {
+                            Label(mode.title, systemImage: "checkmark")
+                        } else {
+                            Text(mode.title)
+                        }
+                    }
+                }
+            } label: {
+                Label("Chế độ hiển thị: \(controller.displayMode.title)",
+                      systemImage: "desktopcomputer")
             }
             Button {
                 showDownloads = true

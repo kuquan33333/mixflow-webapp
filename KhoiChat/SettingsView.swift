@@ -61,6 +61,19 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Hiển thị") {
+                    Picker("Chế độ hiển thị",
+                           selection: $controller.displayMode) {
+                        ForEach(DisplayMode.allCases, id: \.rawValue) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                    Text("Giả PC, giao diện mobile: trang nhận diện máy "
+                         + "tính Mac để mở tính năng chỉ có trên PC, "
+                         + "nhưng bố cục vẫn là mobile dễ dùng như app "
+                         + "ChatGPT gốc. PC toàn cảnh hiện nguyên giao "
+                         + "diện máy tính thu nhỏ.")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
                     Toggle("Chế độ nhẹ (gập tin cũ)", isOn: $controller.lightMode)
                     Picker("Cỡ chữ", selection: $controller.fontScale) {
                         Text("Nhỏ").tag(0.92)
@@ -399,6 +412,8 @@ struct DiagnosticsView: View {
                     LabeledContent("Phiên bản", value: Bundle.main.appVersion)
                     LabeledContent("iOS",
                                    value: UIDevice.current.systemVersion)
+                    LabeledContent("Chế độ hiển thị",
+                                   value: controller.displayMode.title)
                     LabeledContent("Chế độ nhẹ",
                                    value: controller.lightMode
                                        ? "Đang bật" : "Đang tắt")

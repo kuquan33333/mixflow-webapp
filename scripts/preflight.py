@@ -135,7 +135,9 @@ for token in ("WKWebView", "WKDownloadDelegate",
               "requestMediaCapturePermissionFor",
               "SettingsView", "DownloadsView", "DiagnosticsView",
               "BiometricAuth", "OnboardingView", "DiagnosticsLog",
-              "webcontent_terminated", "memory_warning"):
+              "webcontent_terminated", "memory_warning",
+              "var visibleTurns", "enum DisplayMode",
+              "customUserAgent", "desktopMobileUI"):
     check(token in swift_sources, f"source contains {token}")
 
 with open(os.path.join(ROOT, "KhoiChat/LightMode.js"),
@@ -153,7 +155,7 @@ with open(os.path.join(ROOT, "project.yml"), encoding="utf-8") as f:
     project_text = f.read()
 check("NSFaceIDUsageDescription" in project_text,
       "Face ID usage description present")
-check('"0.2.2"' in project_text, "version is 0.2.2")
+check('"0.3.0"' in project_text, "version is 0.3.0")
 check("jserror" in js, "JS error reporting wired")
 check("fetch(" not in js and "XMLHttpRequest" not in js,
       "light-mode script makes no network calls")
